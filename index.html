@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ネットワーク構成図ビルダー</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <div>
+      <h1>ネットワーク構成図ビルダー</h1>
+      <p>設定要件（企業規模・拠点構成・マルチクラウド）から一般論の構成を自動生成します</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btnExportSvg" class="btn">SVG保存</button>
+    <button id="btnExportPng" class="btn">PNG保存</button>
+    <button id="btnExportCsv" class="btn">機器一覧CSV</button>
+    <button id="btnPrint" class="btn">印刷</button>
+    <button id="btnSaveJson" class="btn ghost">要件保存</button>
+    <button id="btnLoadJson" class="btn ghost">要件読込</button>
+    <input type="file" id="fileJson" accept=".json" hidden>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ===================== 入力パネル ===================== -->
+  <aside class="panel" id="panel">
+
+    <section class="pgroup">
+      <h2>1. 企業規模</h2>
+      <label class="field">
+        <span>会社名（図面表記）</span>
+        <input type="text" id="companyName" value="サンプル株式会社">
+      </label>
+      <label class="field">
+        <span>総利用者数（名）</span>
+        <input type="number" id="employees" value="1000" min="5" max="100000" step="5">
+      </label>
+      <label class="field">
+        <span>業種プロファイル</span>
+        <select id="industry">
+          <option value="office">オフィス中心（一般事務）</option>
+          <option value="engineering">設計・製造（CAD/大容量ファイル）</option>
+          <option value="factory">工場・現場（OT混在）</option>
+          <option value="retail">店舗・多拠点小規模</option>
+          <option value="rnd">研究開発・高トラフィック</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>クラウド利用度</span>
+        <select id="cloudUsage">
+          <option value="light">低（オンプレ中心）</option>
+          <option value="standard" selected>中（SaaS＋一部IaaS）</option>
+          <option value="heavy">高（クラウドファースト）</option>
+        </select>
+      </label>
+      <div class="hint">利用者数と業種から、拠点構成・帯域・機器員数の初期値を自動計算します。</div>
+    </section>
+
+    <section class="pgroup">
+      <h2>2. 拠点構成</h2>
+      <div class="row">
+        <button id="btnAutoSites" class="btn small">利用者数から自動生成</button>
+        <button id="btnAddSite" class="btn small ghost">拠点を追加</button>
+      </div>
+      <div id="siteList" class="site-list"></div>
+      <div class="hint" id="siteSummary"></div>
+      <div class="hint">総利用者数を変更すると拠点構成は自動生成し直されます。個別に編集した内容は「利用者数から自動生成」で上書きされます。</div>
+    </section>
+
+    <section class="pgroup">
+      <h2>3. 物理ネットワーク／接続デバイス</h2>
+      <label class="field">
+        <span>主要ベンダー</span>
+        <select id="vendor">
+          <option value="cisco">Cisco</option>
+          <option value="yamaha" selected>YAMAHA</option>
+          <option value="aruba">HPE Aruba Networking</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>WAN方式</span>
+        <select id="wanType">
+          <option value="ipvpn">閉域網（IP-VPN／広域イーサ）</option>
+          <option value="internetvpn">インターネットVPN</option>
+          <option value="sdwan" selected>SD-WAN（ハイブリッド）</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>冗長化レベル</span>
+        <select id="redundancy">
+          <option value="none">冗長なし（単一構成）</option>
+          <option value="line">回線冗長のみ</option>
+          <option value="device" selected>基幹機器＋回線冗長</option>
+          <option value="full">フル冗長（全階層二重化）</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="lbo" checked><span>ローカルブレイクアウト（拠点から直接インターネット）</span></label>
+      <label class="check"><input type="checkbox" id="wlan" checked><span>無線LANを構築する</span></label>
+      <label class="field sub" id="wlanDensityField">
+        <span>無線密度</span>
+        <select id="wlanDensity">
+          <option value="standard" selected>標準（固定席中心）</option>
+          <option value="high">高密度（フリーアドレス／会議室多）</option>
+        </select>
+      </label>
+      <label class="field sub" id="wlanMgmtField">
+        <span>無線管理方式</span>
+        <select id="wlanMgmt">
+          <option value="cloud" selected>クラウド管理</option>
+          <option value="controller">コントローラ（オンプレ）</option>
+          <option value="apbased">AP内蔵コントローラ／自律AP</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="voip"><span>IP電話を収容する（PoE前提）</span></label>
+      <label class="check"><input type="checkbox" id="dot1x" checked><span>有線／無線 802.1X認証を行う</span></label>
+      <label class="check"><input type="checkbox" id="utm" checked><span>拠点にUTM／次世代FWを設置する</span></label>
+      <label class="check"><input type="checkbox" id="sase"><span>SASE／ゼロトラスト（クラウドプロキシ）を併用</span></label>
+    </section>
+
+    <section class="pgroup">
+      <h2>4. マルチクラウド構成</h2>
+      <div id="cloudList" class="cloud-list"></div>
+      <label class="check"><input type="checkbox" id="onpremDc" checked><span>オンプレミスDC／サーバ室を維持する</span></label>
+      <label class="check"><input type="checkbox" id="cloudMesh"><span>クラウド間を相互接続する（マルチクラウド連携）</span></label>
+      <div class="hint">接続方式が「専用線」のクラウドは、閉域接続サービス経由で結線した図を生成します。</div>
+    </section>
+
+    <section class="pgroup">
+      <h2>5. アイコン</h2>
+      <label class="field">
+        <span>アイコンセット</span>
+        <select id="iconSet">
+          <option value="builtin" selected>内蔵（ベンダー中立）</option>
+          <option value="official">公式アイコン（取得済みパック）</option>
+        </select>
+      </label>
+      <div id="iconPackStatus" class="pack-status"></div>
+      <div class="hint">
+        各社公式アイコンは改変禁止条件での配布が一般的なため、本アプリには同梱していません。
+        <code>tools\Get-OfficialIcons.ps1</code> で入手・変換すると本項目が有効になります。
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ===================== 出力エリア ===================== -->
+  <main class="main">
+    <nav class="tabs">
+      <button class="tab active" data-view="wan">広域ネットワーク構成図</button>
+      <button class="tab" data-view="site">拠点物理構成図</button>
+      <button class="tab" data-view="cloud">マルチクラウド構成図</button>
+      <button class="tab" data-view="bom">機器一覧（BOM）</button>
+      <button class="tab" data-view="policy">設計方針・根拠</button>
+    </nav>
+
+    <div class="toolbar" id="toolbar">
+      <label class="inline" id="siteSelectWrap" hidden>
+        <span>対象拠点</span>
+        <select id="siteSelect"></select>
+      </label>
+      <div class="spacer"></div>
+      <label class="inline"><span>表示倍率</span>
+        <input type="range" id="zoom" min="40" max="200" value="100">
+        <output id="zoomOut">100%</output>
+      </label>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <div id="diagram" class="diagram"></div>
+      <div id="tableView" class="table-view" hidden></div>
+      <div id="policyView" class="policy-view" hidden></div>
+    </div>
+  </main>
+</div>
+
+<script src="js/icons.js"></script>
+<script src="assets/icons/official-pack.js" onerror="window.OFFICIAL_PACK_MISSING=true"></script>
+<script src="js/catalog.js"></script>
+<script src="js/sizing.js"></script>
+<script src="js/diagram.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

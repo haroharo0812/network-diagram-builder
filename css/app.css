@@ -1,0 +1,174 @@
+/* ネットワーク構成図ビルダー / スタイル */
+:root{
+  --bg:#0f1720;
+  --panel:#151f2b;
+  --panel2:#1b2735;
+  --line:#2a3a4d;
+  --fg:#e6edf5;
+  --fg-dim:#93a4b8;
+  --accent:#2f81f7;
+  --accent2:#25c2a0;
+  --warn:#e3a008;
+  --paper:#ffffff;
+  --paper-fg:#1b2430;
+  --radius:8px;
+}
+
+*{box-sizing:border-box}
+/* display を明示している要素にも hidden 属性を効かせる */
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  font-size:13px;line-height:1.6;
+}
+
+/* ---------- ヘッダ ---------- */
+.app-header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:30px;height:30px;border-radius:7px;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;
+}
+.app-header h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em}
+.app-header p{margin:0;font-size:11px;color:var(--fg-dim)}
+.header-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.btn{
+  background:var(--panel2);color:var(--fg);border:1px solid var(--line);
+  border-radius:6px;padding:6px 11px;font-size:12px;cursor:pointer;
+  font-family:inherit;transition:.12s;
+}
+.btn:hover{border-color:var(--accent);background:#22303f}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--fg-dim)}
+.btn.small{padding:4px 9px;font-size:11px}
+.btn.danger{color:#ff8a8a;border-color:#4a2b2b}
+
+/* ---------- レイアウト ---------- */
+.layout{display:flex;height:calc(100vh - 52px);overflow:hidden}
+.panel{
+  width:330px;flex:none;overflow-y:auto;background:var(--panel);
+  border-right:1px solid var(--line);padding:4px 0 40px;
+}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+
+.pgroup{padding:14px 16px;border-bottom:1px solid var(--line)}
+.pgroup h2{
+  margin:0 0 10px;font-size:12px;font-weight:600;color:var(--accent2);
+  letter-spacing:.06em;text-transform:none;
+}
+.field{display:block;margin-bottom:9px}
+.field.sub{margin-left:22px}
+.field>span{display:block;font-size:11px;color:var(--fg-dim);margin-bottom:3px}
+.field input,.field select,.site-row input,.site-row select{
+  width:100%;background:var(--panel2);color:var(--fg);
+  border:1px solid var(--line);border-radius:5px;padding:5px 7px;
+  font-size:12px;font-family:inherit;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
+.check{display:flex;align-items:flex-start;gap:7px;margin-bottom:7px;cursor:pointer;font-size:12px}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.row{display:flex;gap:6px;margin-bottom:9px}
+.hint{font-size:11px;color:var(--fg-dim);margin-top:6px;line-height:1.5}
+.hint code{background:var(--panel2);padding:1px 4px;border-radius:3px;font-size:10.5px}
+
+/* ---------- 拠点リスト ---------- */
+.site-list{display:flex;flex-direction:column;gap:6px}
+.site-row{
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px;
+  display:grid;grid-template-columns:1fr 62px 22px;gap:5px;align-items:center;
+}
+.site-row .site-name{grid-column:1/2}
+.site-row select.site-type{grid-column:1/3;font-size:11px}
+.site-row .site-users{text-align:right}
+.site-row .site-del{
+  background:none;border:none;color:#7d8ea3;cursor:pointer;font-size:15px;line-height:1;padding:0;
+}
+.site-row .site-del:hover{color:#ff8a8a}
+.site-row .site-meta{grid-column:1/4;font-size:10.5px;color:var(--fg-dim)}
+
+/* ---------- クラウド ---------- */
+.cloud-list{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}
+.cloud-item{
+  display:grid;grid-template-columns:20px 1fr 96px;gap:6px;align-items:center;
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 7px;
+}
+.cloud-item .cname{font-size:12px;display:flex;align-items:center;gap:6px}
+.cloud-item .swatch{width:9px;height:9px;border-radius:2px;flex:none}
+.cloud-item select{
+  background:var(--panel);color:var(--fg);border:1px solid var(--line);
+  border-radius:4px;font-size:11px;padding:3px 4px;width:100%;font-family:inherit;
+}
+.cloud-item.off{opacity:.45}
+.pack-status{font-size:11px;margin:4px 0;padding:6px 8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line)}
+.pack-status.ok{border-color:#245c4a;color:#7fe3c6}
+.pack-status.ng{color:var(--fg-dim)}
+
+/* ---------- タブ・ツールバー ---------- */
+.tabs{display:flex;gap:2px;padding:8px 14px 0;background:var(--panel);border-bottom:1px solid var(--line)}
+.tab{
+  background:transparent;border:1px solid transparent;border-bottom:none;
+  color:var(--fg-dim);padding:7px 14px;font-size:12px;cursor:pointer;
+  border-radius:6px 6px 0 0;font-family:inherit;
+}
+.tab:hover{color:var(--fg)}
+.tab.active{background:var(--bg);color:var(--fg);border-color:var(--line);position:relative;top:1px}
+.toolbar{
+  display:flex;align-items:center;gap:14px;padding:7px 16px;
+  background:var(--bg);border-bottom:1px solid var(--line);
+}
+.toolbar .spacer{flex:1}
+.inline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--fg-dim)}
+.inline select{
+  background:var(--panel2);color:var(--fg);border:1px solid var(--line);
+  border-radius:5px;padding:4px 6px;font-size:12px;font-family:inherit;min-width:180px;
+}
+.inline input[type=range]{width:130px;accent-color:var(--accent)}
+
+/* ---------- キャンバス ---------- */
+.canvas-wrap{flex:1;overflow:auto;padding:18px;background:
+  radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 0) 0 0/22px 22px, var(--bg);}
+.diagram{display:inline-block;transform-origin:top left}
+.diagram svg{
+  background:var(--paper);border-radius:var(--radius);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);display:block;
+}
+
+/* ---------- 表 ---------- */
+.table-view{background:var(--paper);color:var(--paper-fg);border-radius:var(--radius);padding:22px;max-width:1200px}
+.table-view h2{margin:0 0 4px;font-size:17px}
+.table-view .sub{color:#5a6a7d;font-size:12px;margin-bottom:16px}
+.table-view h3{font-size:13px;margin:22px 0 8px;padding-left:8px;border-left:3px solid var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{border:1px solid #d6dee7;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#eef3f8;font-weight:600;white-space:nowrap}
+td.num{text-align:right;white-space:nowrap}
+tr.total td{background:#f4f8fc;font-weight:600}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;background:#e7eef6;color:#41556b;margin-right:4px}
+.tag.v{background:#e2f5ee;color:#1d6f57}
+.tag.g{background:#fdf0d8;color:#7a5a12}
+
+/* ---------- 設計方針 ---------- */
+.policy-view{background:var(--paper);color:var(--paper-fg);border-radius:var(--radius);padding:26px 30px;max-width:960px;line-height:1.85}
+.policy-view h2{margin:0 0 18px;font-size:18px}
+.policy-view h3{font-size:14px;margin:24px 0 8px;padding-left:9px;border-left:3px solid var(--accent2)}
+.policy-view ul{margin:6px 0 6px 4px;padding-left:18px}
+.policy-view li{margin-bottom:4px}
+.policy-view .note{background:#f4f8fc;border:1px solid #d9e4ef;border-radius:6px;padding:11px 14px;font-size:12px;margin:12px 0}
+.policy-view a{color:#1a5fb4}
+.policy-view code{background:#eef3f8;padding:1px 5px;border-radius:3px;font-size:11.5px}
+
+@media print{
+  .app-header,.panel,.tabs,.toolbar{display:none!important}
+  .layout{height:auto;display:block}
+  .canvas-wrap{overflow:visible;padding:0;background:#fff}
+  .diagram svg{box-shadow:none}
+  body{background:#fff}
+}

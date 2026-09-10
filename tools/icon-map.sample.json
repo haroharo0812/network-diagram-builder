@@ -1,0 +1,8 @@
+{
+  "yamaha:router": "yamaha/rtx830.svg",
+  "yamaha:switch-access": "yamaha/swx2220.svg",
+  "yamaha:ap": "yamaha/wlx222.svg",
+  "cisco:router": "cisco/router.jpg",
+  "cloud-aws": "aws/Architecture-Group-Icons/AWS-Cloud_32.svg",
+  "cloud-azure": "azure/Azure_Public_Service_Icons/Icons/general/10001-icon-service-Azure.svg"
+}
