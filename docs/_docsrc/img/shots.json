@@ -1,0 +1,367 @@
+{
+ "out": "C:/Users/HideoA/Desktop/Calude/network-diagram-builder/docs/_docsrc/img",
+ "width": 1600,
+ "height": 1000,
+ "steps": [
+  {
+   "goto": "file:///C:/Users/HideoA/Desktop/Calude/network-diagram-builder/index.html"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "01_起動直後_広域NW構成図"
+  },
+  {
+   "click": ".tab[data-view=site]"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "shot": "02_拠点物理構成図タブ"
+  },
+  {
+   "click": ".tab[data-view=bom]"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "shot": "03_機器一覧タブ"
+  },
+  {
+   "click": ".tab[data-view=policy]"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "shot": "04_設計方針タブ"
+  },
+  {
+   "click": ".tab[data-view=wan]"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "eval": "document.getElementById('zoom').value=60;document.getElementById('zoom').dispatchEvent(new Event('input',{bubbles:true}))"
+  },
+  {
+   "shot": "05_表示倍率60"
+  },
+  {
+   "eval": "document.getElementById('zoom').value=100;document.getElementById('zoom').dispatchEvent(new Event('input',{bubbles:true}))"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "10_入力パネル全体",
+   "selector": "#panel"
+  },
+  {
+   "shot": "11_広域NW構成図_SVG",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=site]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "12_拠点物理構成図_本社",
+   "selector": "#diagram svg"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('siteSelect');e.value='S2';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "13_拠点物理構成図_支社",
+   "selector": "#diagram svg"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('siteSelect');e.value='S7';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "14_拠点物理構成図_営業所",
+   "selector": "#diagram svg"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('siteSelect');e.value='S15';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "15_拠点物理構成図_DC",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=cloud]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "16_マルチクラウド構成図",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=bom]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "17_機器一覧_全体",
+   "selector": "#tableView"
+  },
+  {
+   "click": ".tab[data-view=policy]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "18_設計方針_全体",
+   "selector": "#policyView"
+  },
+  {
+   "goto": "file:///C:/Users/HideoA/Desktop/Calude/network-diagram-builder/index.html"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "eval": "for(let i=0;i<5;i++){const c=document.querySelectorAll('#cloudList .cloud-item input[type=checkbox]')[i];if(!c.checked)c.click();}"
+  },
+  {
+   "eval": "(()=>{const s=document.querySelectorAll('#cloudList .c-connect');[1,3].forEach(i=>{s[i].value='private';s[i].dispatchEvent(new Event('change',{bubbles:true}));});const r=document.querySelectorAll('#cloudList .c-role');r[4].value='dr';r[4].dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('cloudMesh');if(e.checked!==true){e.click();}})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('sase');if(e.checked!==true){e.click();}})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('wanType');e.value='internetvpn';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('redundancy');e.value='full';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('vendor');e.value='cisco';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "20_クラウド設定_5社",
+   "selector": "#panel section:nth-of-type(4)"
+  },
+  {
+   "shot": "21_広域NW構成図_5クラウド相互接続",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=cloud]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "22_マルチクラウド構成図_5クラウド",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=bom]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "23_機器一覧_Cisco",
+   "selector": "#tableView"
+  },
+  {
+   "goto": "file:///C:/Users/HideoA/Desktop/Calude/network-diagram-builder/index.html"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('employees');e.value='6000';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('industry');e.value='factory';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('vendor');e.value='aruba';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('wanType');e.value='ipvpn';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('wlan');if(e.checked!==false){e.click();}})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('voip');if(e.checked!==true){e.click();}})()"
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('lbo');if(e.checked!==false){e.click();}})()"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "30_物理NW設定_無線なし",
+   "selector": "#panel section:nth-of-type(3)"
+  },
+  {
+   "shot": "31_広域NW構成図_6000名",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=site]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "eval": "(()=>{const s=document.getElementById('siteSelect');const o=[...s.options].find(o=>o.text.startsWith('工場'));s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "32_拠点物理構成図_工場",
+   "selector": "#diagram svg"
+  },
+  {
+   "goto": "file:///C:/Users/HideoA/Desktop/Calude/network-diagram-builder/index.html"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "click": "#btnAddSite"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "eval": "(()=>{const r=[...document.querySelectorAll('.site-row')].pop();const s=r.querySelector('.site-type');s.value='warehouse';s.dispatchEvent(new Event('change',{bubbles:true}));const n=r.querySelector('.site-name');n.value='物流センター東';n.dispatchEvent(new Event('input',{bubbles:true}));})()"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "eval": "document.querySelectorAll('.site-row').forEach((r,i)=>{if(i>1&&i<14)r.style.display='none'})"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "40_拠点構成_追加後",
+   "selector": "#panel section:nth-of-type(2)"
+  },
+  {
+   "goto": "file:///C:/Users/HideoA/AppData/Local/Temp/claude/C--Users-HideoA-Desktop-Calude--claude-worktrees-create-documentation-specs-69ef8e/9eae0c52-1f28-4888-8f77-3e0b5abc88b3/scratchpad/ndb/copy/index.html"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "(()=>{const e=document.getElementById('iconSet');e.value='official';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "50_アイコン設定_公式パック検出",
+   "selector": "#panel section:nth-of-type(5)"
+  },
+  {
+   "shot": "51_広域NW構成図_公式アイコン",
+   "selector": "#diagram svg"
+  },
+  {
+   "click": ".tab[data-view=site]"
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "shot": "52_拠点物理構成図_公式アイコン",
+   "selector": "#diagram svg"
+  },
+  {
+   "goto": "file:///C:/Users/HideoA/Desktop/Calude/network-diagram-builder/index.html"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "eval": "document.querySelector('.layout').style.height='auto';document.querySelector('.layout').style.overflow='visible';document.querySelector('.panel').style.overflow='visible';document.querySelector('.canvas-wrap').style.overflow='visible';document.querySelector('.app-header').style.position='static';"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "53_アイコン設定_未取得",
+   "selector": "#panel section:nth-of-type(5)"
+  }
+ ]
+}

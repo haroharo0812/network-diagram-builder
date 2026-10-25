@@ -1,0 +1,1930 @@
+{
+ "system": "ネットワーク構成図ビルダー",
+ "doc": "システム仕様書",
+ "subtitle": "企業規模・拠点構成・物理ネットワーク・マルチクラウドの設定要件から、構成図 3 種・機器一覧（BOM）・設計方針を自動生成するローカル Web アプリ",
+ "out": "../システム仕様書.pdf",
+ "cover": [
+  [
+   "版数",
+   "第 1.0 版"
+  ],
+  [
+   "発行日",
+   "2026-10-25"
+  ],
+  [
+   "対象",
+   "ネットワーク構成図ビルダー（ソース 2,684 行。アプリ内に版数表記なし／2026-09-08 作成）"
+  ],
+  [
+   "動作環境",
+   "Windows 11 + Microsoft Edge / Google Chrome（file://）、公式アイコン取得は Windows PowerShell 5.1 / PowerShell 7"
+  ]
+ ],
+ "history": [
+  [
+   "第 1.0 版",
+   "2026-10-25",
+   "初版"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "システム概要",
+   "sections": [
+    {
+     "title": "目的と対象業務",
+     "blocks": [
+      {
+       "p": "ネットワーク設計の初期検討（提案・概算見積り・構成の叩き台作成）において、企業規模などの設定要件から一般論として妥当な範囲の構成を機械的に組み立て、構成図 3 種・機器一覧（BOM）・設計方針を即時に得ることを目的とする。"
+      },
+      {
+       "items": [
+        [
+         "利用者",
+         "ネットワーク／インフラの設計・提案担当者、情報システム部門の検討担当者"
+        ],
+        [
+         "対象業務",
+         "拠点ネットワーク・WAN・マルチクラウド接続の概算構成検討、機器員数と WAN 帯域の積算、構成図の作成"
+        ],
+        [
+         "利用形態",
+         "1 台の PC のブラウザーで単独に使う。利用者管理・共有・保存サーバーは無い"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "範囲",
+     "blocks": [
+      {
+       "h3": "対象"
+      },
+      {
+       "ul": [
+        "設定要件 5 グループ（企業規模・拠点構成・物理ネットワーク・マルチクラウド・アイコン）の入力",
+        "拠点の自動生成と、拠点単位・全社のサイジング（端末・ポート・スイッチ・AP・WAN 帯域・回線・ルータ・FW・WLC）",
+        "広域ネットワーク構成図・拠点物理構成図・マルチクラウド構成図（SVG）の生成",
+        "機器一覧（BOM）・設計方針の生成、SVG／PNG／CSV／印刷／要件 JSON の出力",
+        "公式アイコンの取得・変換スクリプト（tools\\Get-OfficialIcons.ps1）"
+       ]
+      },
+      {
+       "h3": "対象外（README・画面の注記による）"
+      },
+      {
+       "ul": [
+        "既存設備・棟内配線・回線契約・OT 要件・セキュリティポリシーの実測に基づく設計",
+        "床面積・什器・電波シミュレーションによる AP 台数の確定",
+        "クラウドの CIDR 設計、アカウント／サブスクリプション分割、共有サービス（DNS・監視・ログ集約）の配置",
+        "機器価格・見積金額の算出、機器設定（コンフィグ）の生成",
+        "公式アイコンの同梱・再配布"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "前提",
+     "blocks": [
+      {
+       "ul": [
+        "係数・機器カタログは一般論の目安であり、案件では実測値・最新カタログで置き換える前提とする（sizing.js の K、catalog.js の verified フラグ）。",
+        "機器カタログで数値まで公式確認済み（verified:true）なのは YAMAHA の RTX830・RTX1300・RTX3510 の 3 機種のみで、他は位置づけのみ公式準拠（要確認）である。",
+        "入力内容は外部へ送信しない。公式アイコン取得スクリプトのみインターネットへ接続する。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "システム構成",
+   "sections": [
+    {
+     "title": "構成図",
+     "blocks": [
+      {
+       "diagram": "<svg xmlns='http://www.w3.org/2000/svg' width='780' height='330' viewBox='0 0 780 330' font-family='Yu Gothic UI' font-size='12'><rect x='10' y='10' width='560' height='310' rx='10' fill='#f5f8fa' stroke='#8aa0b4'/><text x='24' y='32' font-weight='bold'>ブラウザー（file://index.html）</text><rect x='30' y='50' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='105' y='72' text-anchor='middle'>index.html</text><text x='105' y='89' text-anchor='middle' font-size='10'>画面・入力フォーム</text><rect x='30' y='120' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='105' y='142' text-anchor='middle'>app.js</text><text x='105' y='159' text-anchor='middle' font-size='10'>UI 制御・BOM／方針・出力</text><rect x='220' y='50' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='295' y='72' text-anchor='middle'>sizing.js</text><text x='295' y='89' text-anchor='middle' font-size='10'>window.Sizing</text><rect x='220' y='120' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='295' y='142' text-anchor='middle'>diagram.js</text><text x='295' y='159' text-anchor='middle' font-size='10'>window.Diagram（SVG）</text><rect x='400' y='50' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='475' y='72' text-anchor='middle'>catalog.js</text><text x='475' y='89' text-anchor='middle' font-size='10'>window.CATALOG</text><rect x='400' y='120' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='475' y='142' text-anchor='middle'>icons.js</text><text x='475' y='159' text-anchor='middle' font-size='10'>window.Icons</text><rect x='400' y='190' width='150' height='50' rx='6' fill='#fff8e1' stroke='#b08900' stroke-dasharray='4 3'/><text x='475' y='212' text-anchor='middle'>official-pack.js</text><text x='475' y='229' text-anchor='middle' font-size='10'>任意・生成物</text><rect x='30' y='190' width='150' height='50' rx='6' fill='#fff' stroke='#1b7a5a'/><text x='105' y='212' text-anchor='middle'>css/app.css</text><text x='105' y='229' text-anchor='middle' font-size='10'>画面・印刷スタイル</text><rect x='30' y='260' width='520' height='44' rx='6' fill='#eef3f8' stroke='#8aa0b4'/><text x='290' y='287' text-anchor='middle'>ダウンロード：SVG ／ PNG ／ CSV ／ 要件 JSON　　印刷：window.print()　　読込：FileReader</text><line x1='180' y1='145' x2='220' y2='75' stroke='#41556b'/><line x1='180' y1='145' x2='220' y2='145' stroke='#41556b'/><line x1='370' y1='75' x2='400' y2='75' stroke='#41556b'/><line x1='370' y1='145' x2='400' y2='145' stroke='#41556b'/><line x1='475' y1='170' x2='475' y2='190' stroke='#41556b'/><rect x='600' y='40' width='170' height='120' rx='10' fill='#f5f8fa' stroke='#8aa0b4'/><text x='685' y='62' text-anchor='middle' font-weight='bold'>PowerShell</text><text x='685' y='86' text-anchor='middle'>Get-OfficialIcons.ps1</text><text x='685' y='108' text-anchor='middle' font-size='10'>取得・展開・データURI化</text><text x='685' y='126' text-anchor='middle' font-size='10'>icon-map.json（任意）</text><rect x='600' y='200' width='170' height='90' rx='10' fill='#fff' stroke='#8aa0b4'/><text x='685' y='222' text-anchor='middle' font-weight='bold'>各社配布サイト</text><text x='685' y='245' text-anchor='middle' font-size='10'>Cisco／ヤマハ／AWS（自動）</text><text x='685' y='262' text-anchor='middle' font-size='10'>Azure／GCP／OCI／FJcloud-V／</text><text x='685' y='277' text-anchor='middle' font-size='10'>Aruba（手動 ZIP）</text><line x1='685' y1='160' x2='685' y2='200' stroke='#41556b' stroke-dasharray='4 3'/><line x1='600' y1='130' x2='550' y2='215' stroke='#b08900'/><text x='590' y='185' font-size='10' fill='#7a5a12'>生成</text></svg>",
+       "cap": "システム構成",
+       "desc": "すべての処理はブラウザー内の JavaScript で完結し、サーバーは無い。公式アイコンを使う場合のみ PowerShell スクリプトが各社サイトから取得して official-pack.js を生成し、index.html がそれを読み込む。"
+      }
+     ]
+    },
+    {
+     "title": "技術スタック",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容"
+        ],
+        "rows": [
+         [
+          "画面",
+          "HTML5（1 ページ）、CSS3（ダークテーマ、@media print）"
+         ],
+         [
+          "ロジック",
+          "JavaScript（ES5 相当、'use strict'、即時関数でグローバル名前空間 window.CATALOG／Icons／Sizing／Diagram を定義）。ビルド工程・モジュールバンドラー・外部ライブラリは使わない"
+         ],
+         [
+          "描画",
+          "SVG を文字列で組み立てて innerHTML に入れる。PNG は SVG をデータ URI 経由で Image→Canvas に描いて toBlob"
+         ],
+         [
+          "ファイル入出力",
+          "Blob＋URL.createObjectURL＋a[download]、FileReader（要件読込）"
+         ],
+         [
+          "スクリプト",
+          "PowerShell（Windows PowerShell 5.1 / PowerShell 7 対応と記載）。Invoke-WebRequest・Expand-Archive"
+         ],
+         [
+          "起動補助",
+          "start.cmd（既定ブラウザーで index.html を開く）"
+         ]
+        ],
+        "widths": [
+         "30mm",
+         "150mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "フォルダー構成",
+     "blocks": [
+      {
+       "code": "network-diagram-builder\\\n  index.html                    画面（入力パネル・タブ・出力エリア）\n  start.cmd                     起動\n  README.md                     説明\n  css\\app.css                   スタイル（印刷用を含む）\n  js\\icons.js                   内蔵アイコン 44 種（クラウド 5 種を含む）＋公式パック解決\n  js\\catalog.js                 機器／クラウド／アイコン取得元／拠点種別／業種のカタログ\n  js\\sizing.js                  サイジングエンジン\n  js\\diagram.js                 SVG レンダラー（3 ビュー）\n  js\\app.js                     UI 制御・BOM／設計方針 HTML・エクスポート\n  tools\\Get-OfficialIcons.ps1   公式アイコン取得・変換\n  tools\\icon-map.sample.json    アイコン明示マッピングの記入例\n  assets\\icons\\official\\        取得した公式アイコンの展開先（Git 管理外）\n  assets\\icons\\official-pack.js 生成物（未取得時は存在しない）\n  docs\\                         本書等"
+      },
+      {
+       "p": "assets\\icons\\ は .gitignore で除外している。この PC の assets\\icons\\official には yamaha 配下（network_iconset 60 フォルダー、RTX 11 機種）の SVG／PNG／JPG／EPS が展開済みだが、official-pack.js は生成されていない。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "機能仕様",
+   "sections": [
+    {
+     "title": "機能一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "機能",
+         "概要",
+         "実装"
+        ],
+        "rows": [
+         [
+          "F01",
+          "企業規模の入力",
+          "会社名・総利用者数・業種・クラウド利用度を受け付ける",
+          "app.js readReq"
+         ],
+         [
+          "F02",
+          "拠点の自動生成",
+          "総利用者数から SITE_RULES に従い拠点一覧を作る",
+          "Sizing.autoSites"
+         ],
+         [
+          "F03",
+          "拠点の手動編集",
+          "拠点の追加・削除・名前・人数・種別の変更",
+          "app.js renderSiteList"
+         ],
+         [
+          "F04",
+          "物理ネットワーク要件の入力",
+          "ベンダー・WAN 方式・冗長化・LBO・無線・IP 電話・802.1X・UTM・SASE",
+          "index.html／readReq"
+         ],
+         [
+          "F05",
+          "マルチクラウド要件の入力",
+          "5 クラウドの採否・接続方式・位置づけ、DC 維持、相互接続",
+          "app.js renderCloudList"
+         ],
+         [
+          "F06",
+          "アイコンセットの選択",
+          "内蔵／公式。パック有無の検出と表示",
+          "updatePackStatus, Icons.hasPack"
+         ],
+         [
+          "F07",
+          "サイジング",
+          "拠点単位と全社のサイジング、BOM 集計、合計",
+          "Sizing.computeAll / computeSite"
+         ],
+         [
+          "F08",
+          "広域ネットワーク構成図",
+          "WAN／マルチクラウド全体図の SVG 生成",
+          "Diagram.wan"
+         ],
+         [
+          "F09",
+          "拠点物理構成図",
+          "選択拠点の階層図の SVG 生成",
+          "Diagram.site"
+         ],
+         [
+          "F10",
+          "マルチクラウド構成図",
+          "オンプレ～接続～クラウドの SVG 生成",
+          "Diagram.cloud"
+         ],
+         [
+          "F11",
+          "機器一覧（BOM）表示",
+          "全社サマリ・機器一覧・拠点別・クラウドの 4 表",
+          "buildBomHtml"
+         ],
+         [
+          "F12",
+          "設計方針・根拠表示",
+          "係数・算出式・選定理由・アイコンのライセンス",
+          "buildPolicyHtml"
+         ],
+         [
+          "F13",
+          "表示倍率",
+          "図の CSS transform: scale（40〜200%）",
+          "app.js init（#zoom）"
+         ],
+         [
+          "F14",
+          "SVG 保存",
+          "表示中 SVG を XML 宣言付きで保存",
+          "exportSvg"
+         ],
+         [
+          "F15",
+          "PNG 保存",
+          "2 倍解像度・白背景の PNG を保存",
+          "exportPng"
+         ],
+         [
+          "F16",
+          "機器一覧 CSV",
+          "3 ブロックの CSV（UTF-8 BOM）を保存",
+          "exportCsv"
+         ],
+         [
+          "F17",
+          "印刷",
+          "印刷用 CSS で図・表のみ印刷",
+          "window.print, @media print"
+         ],
+         [
+          "F18",
+          "要件保存",
+          "readReq の結果を JSON 保存",
+          "saveJson"
+         ],
+         [
+          "F19",
+          "要件読込",
+          "JSON を読み込み入力欄・拠点・クラウドを復元",
+          "loadJson"
+         ],
+         [
+          "F20",
+          "公式アイコン取得・変換",
+          "各社アイコンの取得・展開・対応付け・official-pack.js 生成",
+          "Get-OfficialIcons.ps1"
+         ]
+        ],
+        "widths": [
+         "12mm",
+         "40mm",
+         "83mm",
+         "45mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "機能ごとの処理概要",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "入力",
+         "処理",
+         "出力",
+         "例外・制約"
+        ],
+        "rows": [
+         [
+          "F01",
+          "各入力欄",
+          "input／change で refresh() を呼ぶ。総利用者数は change で autoSites()",
+          "再計算結果",
+          "総利用者数は 5 未満を 5 に補正。空欄は 100 として扱う（readReq）。会社名空欄は全角空白"
+         ],
+         [
+          "F02",
+          "総利用者数・業種",
+          "上限人数で規則を選び、種別×数×比率で人数を割り当て、端数を本社で吸収",
+          "sites 配列（id, name, type, users, repr）",
+          "データセンター以外は最低 3 名。本社は最低 1 名"
+         ],
+         [
+          "F03",
+          "拠点行の操作",
+          "配列 sites を更新して再描画・再計算",
+          "拠点一覧・要約",
+          "拠点が 1 つのときは削除しない。人数は 0 未満を 0、空欄を 0"
+         ],
+         [
+          "F04",
+          "選択・チェック",
+          "readReq に反映。無線オフで密度・管理方式の欄を隠す",
+          "req",
+          "—"
+         ],
+         [
+          "F05",
+          "クラウド行の操作",
+          "clouds 配列を更新。採否変更時は一覧を再描画",
+          "req.clouds",
+          "既定は先頭 2 社採用、先頭が主系・専用線"
+         ],
+         [
+          "F06",
+          "OFFICIAL_ICON_PACK の有無",
+          "icons が 1 件以上なら検出、無ければ公式の選択肢を無効化",
+          "状態表示",
+          "official-pack.js の読込失敗は onerror で OFFICIAL_PACK_MISSING=true"
+         ],
+         [
+          "F07",
+          "req",
+          "7.1〜7.5 節の規則で計算",
+          "model（req, sites, clouds, bom, totals, K, fmtBw）",
+          "—"
+         ],
+         [
+          "F08〜F10",
+          "model, useOfficial, siteId",
+          "SVG 文字列を組み立てる",
+          "#diagram に SVG",
+          "対象拠点が見つからなければ先頭拠点"
+         ],
+         [
+          "F11, F12",
+          "model",
+          "HTML 文字列を組み立てる（値はエスケープ）",
+          "#tableView／#policyView",
+          "クラウド 0 件ならクラウド関連の表・節を出さない"
+         ],
+         [
+          "F14, F15",
+          "表示中 SVG",
+          "シリアライズして Blob 化",
+          "ダウンロード",
+          "SVG が無いタブでは警告。PNG は読込失敗時に警告"
+         ],
+         [
+          "F16",
+          "model",
+          "行配列を CSV 化（必要時に二重引用符）、先頭に BOM",
+          "CSV ダウンロード",
+          "model が無ければ何もしない"
+         ],
+         [
+          "F18, F19",
+          "req／JSON ファイル",
+          "JSON.stringify／JSON.parse して反映",
+          "JSON／入力欄",
+          "解析失敗時は警告。sites・clouds は空配列なら無視"
+         ],
+         [
+          "F20",
+          "引数",
+          "第 6.3 節",
+          "official-pack.js、ATTRIBUTIONS.txt",
+          "取得失敗は手動取得を案内。対応 0 件なら生成しない"
+         ]
+        ],
+        "widths": [
+         "14mm",
+         "28mm",
+         "60mm",
+         "38mm",
+         "40mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "画面仕様",
+   "sections": [
+    {
+     "title": "画面一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "画面 ID",
+         "名称",
+         "実装（要素 ID 等）",
+         "役割"
+        ],
+        "rows": [
+         [
+          "G01",
+          "メイン画面",
+          "index.html（.app-header／#panel／.main）",
+          "唯一のページ"
+         ],
+         [
+          "G02",
+          "ヘッダー",
+          "#btnExportSvg, #btnExportPng, #btnExportCsv, #btnPrint, #btnSaveJson, #btnLoadJson, #fileJson",
+          "エクスポート操作"
+         ],
+         [
+          "G03",
+          "入力パネル",
+          "#panel の section.pgroup ×5",
+          "設定要件の入力"
+         ],
+         [
+          "G04",
+          "広域ネットワーク構成図タブ",
+          ".tab[data-view=wan]／#diagram",
+          "F08 の表示"
+         ],
+         [
+          "G05",
+          "拠点物理構成図タブ",
+          ".tab[data-view=site]／#siteSelectWrap／#diagram",
+          "F09 の表示"
+         ],
+         [
+          "G06",
+          "マルチクラウド構成図タブ",
+          ".tab[data-view=cloud]／#diagram",
+          "F10 の表示"
+         ],
+         [
+          "G07",
+          "機器一覧（BOM）タブ",
+          ".tab[data-view=bom]／#tableView",
+          "F11 の表示"
+         ],
+         [
+          "G08",
+          "設計方針・根拠タブ",
+          ".tab[data-view=policy]／#policyView",
+          "F12 の表示"
+         ],
+         [
+          "G09",
+          "ツールバー",
+          "#toolbar（#siteSelect, #zoom, #zoomOut）",
+          "対象拠点・表示倍率"
+         ],
+         [
+          "G10",
+          "ブラウザー標準ダイアログ",
+          "ファイル選択・印刷・alert・ダウンロード",
+          "F15〜F19 の補助"
+         ]
+        ],
+        "widths": [
+         "16mm",
+         "40mm",
+         "74mm",
+         "50mm"
+        ]
+       }
+      },
+      {
+       "p": "画面の詳細と画面イメージは機能説明書を参照。"
+      }
+     ]
+    },
+    {
+     "title": "画面遷移",
+     "blocks": [
+      {
+       "p": "ページ遷移は無い。タブのクリックで view 変数（wan／site／cloud／bom／policy）を切り替え、refresh() が #diagram・#tableView・#policyView のうち 1 つだけを表示する。#siteSelectWrap は view が site のときのみ表示する。起動時は view=wan。"
+      }
+     ]
+    },
+    {
+     "title": "入力項目と検証規則",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "要素 ID",
+         "種類",
+         "値・範囲",
+         "既定",
+         "検証・補正"
+        ],
+        "rows": [
+         [
+          "companyName",
+          "text",
+          "任意文字列",
+          "サンプル株式会社",
+          "空欄は全角空白。HTML／SVG 出力時にエスケープ"
+         ],
+         [
+          "employees",
+          "number",
+          "min 5／max 100000／step 5",
+          "1000",
+          "parseInt。5 未満は 5、空欄は 100（readReq）。拠点要約では空欄 0"
+         ],
+         [
+          "industry",
+          "select",
+          "office／engineering／factory／retail／rnd",
+          "office",
+          "—"
+         ],
+         [
+          "cloudUsage",
+          "select",
+          "light／standard／heavy",
+          "standard",
+          "—"
+         ],
+         [
+          "vendor",
+          "select",
+          "cisco／yamaha／aruba",
+          "yamaha",
+          "—"
+         ],
+         [
+          "wanType",
+          "select",
+          "ipvpn／internetvpn／sdwan",
+          "sdwan",
+          "—"
+         ],
+         [
+          "redundancy",
+          "select",
+          "none／line／device／full",
+          "device",
+          "—"
+         ],
+         [
+          "lbo, wlan, dot1x, utm",
+          "checkbox",
+          "真偽",
+          "オン",
+          "—"
+         ],
+         [
+          "voip, sase",
+          "checkbox",
+          "真偽",
+          "オフ",
+          "—"
+         ],
+         [
+          "wlanDensity",
+          "select",
+          "standard／high",
+          "standard",
+          "wlan オフ時は非表示"
+         ],
+         [
+          "wlanMgmt",
+          "select",
+          "cloud／controller／apbased",
+          "cloud",
+          "wlan オフ時は非表示"
+         ],
+         [
+          "onpremDc／cloudMesh",
+          "checkbox",
+          "真偽",
+          "オン／オフ",
+          "—"
+         ],
+         [
+          "iconSet",
+          "select",
+          "builtin／official",
+          "builtin",
+          "パック未取得時は official を disabled"
+         ],
+         [
+          "拠点名（.site-name）",
+          "text",
+          "任意",
+          "自動生成名",
+          "属性値は \" をエスケープ"
+         ],
+         [
+          "人数（.site-users）",
+          "number",
+          "min 0",
+          "自動計算",
+          "parseInt、0 未満は 0、空欄 0"
+         ],
+         [
+          "種別（.site-type）",
+          "select",
+          "SITE_TYPES の 7 種",
+          "—",
+          "—"
+         ],
+         [
+          "クラウド（.cloud-item）",
+          "checkbox＋select×2",
+          "internet／private、main／sub／dr",
+          "第 5.4 節",
+          "—"
+         ],
+         [
+          "zoom",
+          "range",
+          "40〜200",
+          "100",
+          "表示のみ"
+         ],
+         [
+          "fileJson",
+          "file",
+          "accept=.json",
+          "—",
+          "JSON.parse 失敗で警告"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "22mm",
+         "50mm",
+         "26mm",
+         "48mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "データ仕様",
+   "sections": [
+    {
+     "title": "データベース",
+     "blocks": [
+      {
+       "p": "データベースは使わない。永続化は利用者が明示的に保存する要件 JSON と出力ファイルのみで、ブラウザーのストレージ（localStorage 等）も使わない。マスターデータはすべて JavaScript のオブジェクトリテラル（catalog.js・sizing.js）に埋め込まれている。"
+      }
+     ]
+    },
+    {
+     "title": "要件（req）／要件 JSON の形式",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "キー",
+         "型",
+         "説明"
+        ],
+        "rows": [
+         [
+          "companyName",
+          "string",
+          "会社名"
+         ],
+         [
+          "employees",
+          "number",
+          "総利用者数（5 以上）"
+         ],
+         [
+          "industry",
+          "string",
+          "業種キー"
+         ],
+         [
+          "cloudUsage",
+          "string",
+          "クラウド利用度キー"
+         ],
+         [
+          "vendor",
+          "string",
+          "ベンダーキー"
+         ],
+         [
+          "wanType",
+          "string",
+          "WAN 方式キー"
+         ],
+         [
+          "redundancy",
+          "string",
+          "冗長化キー"
+         ],
+         [
+          "lbo, wlan, voip, dot1x, utm, sase",
+          "boolean",
+          "各チェック"
+         ],
+         [
+          "wlanDensity, wlanMgmt",
+          "string",
+          "無線の密度・管理方式"
+         ],
+         [
+          "onpremDc, cloudMesh",
+          "boolean",
+          "DC 維持・クラウド間相互接続"
+         ],
+         [
+          "iconSet",
+          "string",
+          "builtin／official"
+         ],
+         [
+          "sites[]",
+          "object",
+          "id（S1…）, name, type（SITE_TYPES キー）, users"
+         ],
+         [
+          "clouds[]",
+          "object",
+          "id（aws／azure／gcp／oci／fjcloud）, enabled, role（main／sub／dr）, connect（internet／private）"
+         ]
+        ],
+        "widths": [
+         "45mm",
+         "20mm",
+         "115mm"
+        ]
+       }
+      },
+      {
+       "p": "保存ファイル名は「会社名_要件.json」、インデント 2 の JSON。"
+      }
+     ]
+    },
+    {
+     "title": "計算結果（model）の構造",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "要素",
+         "内容"
+        ],
+        "rows": [
+         [
+          "model.sites[]",
+          "site, users, typeLabel, icon, layers(1〜3), isCenter, endpoints{pc, phones, phonePorts, printers, cameras, ap, ot, server}, endpointTotal, portDemand, accessSw{model, ports, count}, distSw{model, count}, coreSw{model, count}, router{model, count}, fw{model, count}, ap{model, count}, wlc, wan{bw, bwLabel, lines, lineDesc, tunnels}"
+         ],
+         [
+          "model.clouds[]",
+          "id, def（CLOUDS の定義）, role, connectType, connectName, connectLines(1／2), hub, networks[], roleLabel"
+         ],
+         [
+          "model.bom[]",
+          "cat（区分）, model（機種）, count, note, ref（カタログの機種定義。verified・url を持つ）"
+         ],
+         [
+          "model.totals",
+          "employees, sites, users, ap, accessSw, ports, routers, wanBw"
+         ],
+         [
+          "model.K／fmtBw",
+          "係数表と帯域表記関数（Mbps／Gbps）"
+         ]
+        ],
+        "widths": [
+         "35mm",
+         "145mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "マスターデータ（catalog.js）",
+     "blocks": [
+      {
+       "h3": "VENDORS（ネットワーク機器カタログ）"
+      },
+      {
+       "p": "各ベンダーは name, site, mgmt（運用管理基盤）, nac（認証基盤）, routers[], cores[], dists[], access[], aps[], wlc, fw[] を持つ。機種は model, tier（性能段階）, note, verified, url（任意）、ルータは mbps, ipsecMbps, tunnels, tunnelsMax, natSessions, ports（公表値がある機種のみ）を持つ。"
+      },
+      {
+       "table": {
+        "head": [
+         "ベンダー",
+         "ルータ（tier: mbps）",
+         "コア／ディストリ",
+         "アクセス／AP／WLC／FW"
+        ],
+        "rows": [
+         [
+          "Cisco",
+          "Catalyst 8200（1: 1000、トンネル 100）／8300（2: 5000、500）／8500（3: 20000、4000）",
+          "コア 9300 スタック・9500・9600／ディストリ 9300・9400",
+          "アクセス 9200・9300、AP 9100・Meraki MR/CW、WLC 9800、FW Secure Firewall 1000・3100"
+         ],
+         [
+          "YAMAHA",
+          "RTX830（1: 2000、IPsec 1000、20→100 本、NAT 65,534）／RTX1300（2: 9900、IPsec 3800、100→1,100、250,000）／RTX3510（3: 9900、1,000→3,000、500,000）※3 機種とも verified",
+          "コア SWX3220（2）・SWX3100（1）／ディストリ SWX3100・SWX3220",
+          "アクセス SWX2220/2220P・SWX2320（ports 24）、AP WLX シリーズ、WLC WLX のコントローラ機能／YNO、FW FWX120・UTX100/200"
+         ],
+         [
+          "HPE Aruba",
+          "Branch Gateway 9004（1: 1000、64）／9012（2: 4000、256）／EdgeConnect SD-WAN（3: 10000、2000）",
+          "コア CX 8325（2）・8360（3）・6400（1）／ディストリ CX 6300・6400",
+          "アクセス CX 6200・6300、AP 500/600/700、WLC Mobility Controller／Central、FW 他社 NGFW と組み合わせ"
+         ]
+        ],
+        "widths": [
+         "22mm",
+         "62mm",
+         "46mm",
+         "50mm"
+        ]
+       }
+      },
+      {
+       "h3": "CLOUDS（クラウドカタログ）"
+      },
+      {
+       "table": {
+        "head": [
+         "キー",
+         "表示名／正式名",
+         "ネットワーク単位",
+         "ハブ",
+         "専用線接続／VPN 接続",
+         "管理単位"
+        ],
+        "rows": [
+         [
+          "aws",
+          "AWS／Amazon Web Services",
+          "VPC",
+          "AWS Transit Gateway",
+          "AWS Direct Connect／AWS Site-to-Site VPN",
+          "AWS Organizations"
+         ],
+         [
+          "azure",
+          "Azure／Microsoft Azure",
+          "仮想ネットワーク（VNet）",
+          "Azure Virtual WAN／ハブ＆スポーク",
+          "Azure ExpressRoute／Azure VPN Gateway",
+          "管理グループ／サブスクリプション"
+         ],
+         [
+          "gcp",
+          "Google Cloud／Google Cloud Platform",
+          "VPC（共有VPC）",
+          "Network Connectivity Center",
+          "Cloud Interconnect／Cloud VPN（HA VPN）",
+          "組織／フォルダ／プロジェクト"
+         ],
+         [
+          "oci",
+          "OCI／Oracle Cloud Infrastructure",
+          "VCN",
+          "DRG",
+          "OCI FastConnect／OCI Site-to-Site VPN",
+          "テナンシ／コンパートメント"
+         ],
+         [
+          "fjcloud",
+          "FJcloud-V／FJcloud-V（旧ニフクラ）",
+          "プライベートLAN",
+          "拠点間VPNゲートウェイ",
+          "プライベートブリッジ／専用線接続、拠点間VPNゲートウェイ（IPsec）",
+          "リージョン／ゾーン"
+         ]
+        ],
+        "widths": [
+         "14mm",
+         "36mm",
+         "26mm",
+         "32mm",
+         "42mm",
+         "30mm"
+        ]
+       }
+      },
+      {
+       "p": "各クラウドは color（図の色）, iconUrl, iconNote も持つ。"
+      },
+      {
+       "h3": "SITE_TYPES（拠点種別）"
+      },
+      {
+       "table": {
+        "head": [
+         "キー",
+         "表示名",
+         "アイコン",
+         "layers3",
+         "dcFunc",
+         "ot",
+         "表示順"
+        ],
+        "rows": [
+         [
+          "hq",
+          "本社",
+          "hq",
+          "○",
+          "○",
+          "",
+          "1"
+         ],
+         [
+          "branch_l",
+          "大規模拠点（支社）",
+          "branch",
+          "○",
+          "",
+          "",
+          "2"
+         ],
+         [
+          "branch_m",
+          "中規模拠点（支店）",
+          "branch",
+          "",
+          "",
+          "",
+          "3"
+         ],
+         [
+          "branch_s",
+          "小規模拠点（営業所）",
+          "shop",
+          "",
+          "",
+          "",
+          "4"
+         ],
+         [
+          "factory",
+          "工場・生産拠点",
+          "factory",
+          "○",
+          "",
+          "○",
+          "5"
+         ],
+         [
+          "warehouse",
+          "倉庫・物流拠点",
+          "warehouse",
+          "",
+          "",
+          "○",
+          "6"
+         ],
+         [
+          "dc",
+          "データセンター",
+          "datacenter",
+          "○",
+          "○",
+          "",
+          "7"
+         ]
+        ]
+       }
+      },
+      {
+       "h3": "INDUSTRY・CLOUD_USAGE・ICON_SOURCES"
+      },
+      {
+       "p": "INDUSTRY は業種ごとの bwPerUser（Mbps）, devicePerUser, apPerUser を持つ（値は機能説明書 付録 A.2）。CLOUD_USAGE は bwFactor（light 0.7／standard 1.0／heavy 1.6）。ICON_SOURCES は 8 提供元の key, name, kind, url, formats, license, auto（自動取得可否）, note を持つ。"
+      }
+     ]
+    },
+    {
+     "title": "内蔵アイコン（icons.js）",
+     "blocks": [
+      {
+       "p": "64×64 基準の SVG 断片を ID ごとに持ち、render(id, x, y, size, opt) で拡大縮小して描く。未知の ID は server のアイコンで代用する。"
+      },
+      {
+       "code": "ネットワーク機器: router, router-sdwan, router-center, firewall, utm, proxy, loadbalancer, switch-core, switch-dist,\n  switch-access, switch-poe, switch-l2, ap, wlc\nサーバー類: server, storage, vm-host, database, backup\n端末: pc, phone, printer, camera, mobile, plc\nネットワーク: internet, wan-cloud, sdwan-cloud, vpn-gw, private-link\n拠点: hq, branch, factory, warehouse, shop, datacenter\nその他: users, monitor, identity\nクラウド: cloud-aws, cloud-azure, cloud-gcp, cloud-oci, cloud-fjcloud（ブランド色の雲形＋略称）"
+      }
+     ]
+    },
+    {
+     "title": "出力ファイル形式",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "出力",
+         "形式",
+         "内容"
+        ],
+        "rows": [
+         [
+          "SVG",
+          "image/svg+xml; UTF-8",
+          "XML 宣言＋表示中 SVG（width／height／viewBox 付き、白背景矩形、arrow マーカーと影フィルターの defs）"
+         ],
+         [
+          "PNG",
+          "image/png",
+          "SVG の width×height を 2 倍した Canvas に白背景で描画"
+         ],
+         [
+          "CSV",
+          "text/csv; UTF-8 BOM、CRLF",
+          "■ 機器一覧／■ 拠点別サイジング／■ クラウド構成 の 3 ブロック（列は機能説明書 3.2 節）"
+         ],
+         [
+          "要件 JSON",
+          "application/json",
+          "第 5.2 節"
+         ],
+         [
+          "official-pack.js",
+          "JavaScript（UTF-8 BOM なし）",
+          "window.OFFICIAL_ICON_PACK = { meta: { generated, sources[] }, icons: { \"<vendor>:<id>\" または \"<id>\": \"data:<mime>;base64,...\" } }"
+         ],
+         [
+          "icon-map.json",
+          "JSON",
+          "{ \"<キー>\": \"official からの相対パス\" }（任意）"
+         ]
+        ],
+        "widths": [
+         "28mm",
+         "40mm",
+         "112mm"
+        ]
+       }
+      },
+      {
+       "p": "ファイル名は「会社名_<広域NW構成図／拠点物理構成図／マルチクラウド構成図／機器一覧／設計方針>.<拡張子>」（表示中のタブによる）。保存先はブラウザーのダウンロード設定に従う。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "外部インターフェース",
+   "sections": [
+    {
+     "title": "API・外部サービス",
+     "blocks": [
+      {
+       "p": "アプリ本体（index.html）は外部 API・外部サイトを呼ばない。BOM の「仕様」リンクと設計方針の提供元リンクは利用者がクリックしたときに新しいタブで開く（target=_blank rel=noopener）だけである。"
+      }
+     ]
+    },
+    {
+     "title": "ブラウザー API",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "API",
+         "用途"
+        ],
+        "rows": [
+         [
+          "Blob／URL.createObjectURL／a.download",
+          "SVG・PNG・CSV・JSON のダウンロード"
+         ],
+         [
+          "XMLSerializer／Image／Canvas.toBlob",
+          "PNG 変換"
+         ],
+         [
+          "FileReader.readAsText",
+          "要件 JSON の読込"
+         ],
+         [
+          "window.print",
+          "印刷"
+         ],
+         [
+          "alert",
+          "警告メッセージ"
+         ]
+        ],
+        "widths": [
+         "70mm",
+         "110mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "公式アイコン取得スクリプト",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "内容"
+        ],
+        "rows": [
+         [
+          "起動",
+          "powershell -ExecutionPolicy Bypass -File .\\tools\\Get-OfficialIcons.ps1 [引数]"
+         ],
+         [
+          "-Vendors <string[]>",
+          "cisco／yamaha／aws／all。既定 cisco, yamaha, aws"
+         ],
+         [
+          "-ManualZipDir <string>",
+          "手動取得 ZIP のフォルダー。ファイル名の正規表現で展開先（azure, gcp, oci, fjcloud, aruba, cisco, yamaha, aws）を決める"
+         ],
+         [
+          "-ListOnly",
+          "取得元一覧の表示のみ"
+         ],
+         [
+          "-BuildOnly",
+          "取得せず official-pack.js を再生成"
+         ],
+         [
+          "Cisco",
+          "固定 URL の ZIP 2 本（3015_jpeg.zip, doc_jpg.zip）を取得・展開"
+         ],
+         [
+          "ヤマハ",
+          "配布ページの HTML から .zip リンクを抽出して取得・展開。ATTRIBUTIONS.txt に出典を追記"
+         ],
+         [
+          "AWS",
+          "アイコンページから Asset-Package／Architecture-Icons の ZIP リンクを抽出し先頭を取得"
+         ],
+         [
+          "作業フォルダー",
+          "%TEMP%\\ndb-icons（ダウンロードした ZIP）"
+         ],
+         [
+          "対応付け",
+          "ベンダー別・クラウド共通の正規表現規則（$MapRules）で最初に一致したファイルを採用。SVG→PNG→JPG の順で優先、同順位はファイル名の短いもの。icon-map.json で上書き"
+         ],
+         [
+          "生成",
+          "assets\\icons\\official-pack.js に Base64 のデータ URI で格納。対応 0 件なら生成しない。未マッピング ID を一覧表示"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "140mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "処理仕様",
+   "sections": [
+    {
+     "title": "係数（sizing.js の K）",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "キー",
+         "値",
+         "意味"
+        ],
+        "rows": [
+         [
+          "sparePortRatio",
+          "0.20",
+          "ポート予備率"
+         ],
+         [
+          "uplinkReserve",
+          "4",
+          "アクセス SW 1 台あたりのアップリンク控除ポート"
+         ],
+         [
+          "wiredRatioWithWlan",
+          "0.65",
+          "無線併用時の有線接続率"
+         ],
+         [
+          "phoneOwnPortRatio",
+          "0.2",
+          "IP 電話のうち専用ポートを使う割合"
+         ],
+         [
+          "printerPerUsers",
+          "50",
+          "複合機 1 台あたり人数"
+         ],
+         [
+          "cameraPerUsers",
+          "40",
+          "カメラ・入退室 1 台あたり人数"
+         ],
+         [
+          "apDensityHigh",
+          "1.5",
+          "高密度時の AP 係数"
+         ],
+         [
+          "concentration",
+          "0.6",
+          "センタ拠点の集線係数"
+         ],
+         [
+          "routerHeadroom",
+          "1.5",
+          "ルータ性能余裕"
+         ],
+         [
+          "sessionsPerUser",
+          "150",
+          "1 人あたり同時 NAT セッション"
+         ],
+         [
+          "accessPerDist",
+          "8",
+          "ディストリ 1 台あたりアクセス SW 数"
+         ],
+         [
+          "layer3Threshold",
+          "300",
+          "3 層構成の拠点人数"
+         ],
+         [
+          "minimalThreshold",
+          "30",
+          "1 層（ルータ＋アクセス SW）とする人数未満"
+         ],
+         [
+          "bwSteps",
+          "100, 200, 300, 500, 1000, 2000, 5000, 10000",
+          "契約帯域の丸め段階（Mbps）"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "50mm",
+         "90mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "拠点単位の計算（computeSite）",
+     "blocks": [
+      {
+       "code": "有線端末 pc        = ceil(人数 × 端末係数 × (無線あり ? 0.65 : 1.0))\nIP電話 phones      = IP電話あり ? ceil(人数 × 0.9) : 0、専用ポート = ceil(phones × 0.2)\n複合機             = 人数 > 0 ? max(1, ceil(人数 / 50)) : 0\nカメラ             = ceil(人数 / 40) + (dcFunc ? 4 : 2)\nAP                 = 無線あり かつ 人数 > 0 ? max(1, ceil(人数 / AP収容人数 × (高密度 ? 1.5 : 1))) : 0\nOT                 = 種別が ot ? ceil(人数 × 0.8) + 12 : 0\nサーバ             = dcFunc ? (dc ? 48 : 16) : 2\n端末計             = pc + 専用ポート + 複合機 + カメラ + AP + OT + サーバ\n必要ポート         = ceil(端末計 × 1.2)"
+      },
+      {
+       "table": {
+        "head": [
+         "項目",
+         "規則"
+        ],
+        "rows": [
+         [
+          "アクセス SW",
+          "必要ポート 0 → なし。40 以下 → 24 ポート級 ceil(必要ポート / 20) 台、機種は access[0]。41 以上 → 48 ポート級 ceil(必要ポート / 44) 台、機種は人数 300 以上で tier 2 以上、それ以外 tier 1 以上の最小"
+         ],
+         [
+          "階層",
+          "人数 < 30 かつ dcFunc でない → 1 層。人数 ≥ 300、または layers3 の種別で人数 ≥ 200 → 3 層。その他 2 層"
+         ],
+         [
+          "コア台数",
+          "2 層以上で、冗長化が device／full かつ（センタ拠点または人数 ≥ 200）なら 2、それ以外 1"
+         ],
+         [
+          "ディストリ台数",
+          "3 層のみ。冗長あり max(2, ceil(アクセス SW / 8))、冗長なし max(1, ceil(アクセス SW / 8))"
+         ],
+         [
+          "コア機種",
+          "dc は tier 3、人数 ≥ 1000 で tier 3、≥ 300 で tier 2、それ以外 tier 1"
+         ],
+         [
+          "ディストリ機種",
+          "人数 ≥ 800 で tier 2、それ以外 tier 1"
+         ],
+         [
+          "WAN 帯域",
+          "人数 × bwPerUser × bwFactor を最低 100 として bwSteps で丸め（10G 超は 10G 単位で切り上げ）"
+         ],
+         [
+          "回線本数",
+          "冗長なし 1、それ以外 2。説明文は WAN 方式×本数で決める（例：SD-WAN 2 本＝閉域網＋インターネット アクティブ／アクティブ）"
+         ],
+         [
+          "必要トンネル",
+          "センタ拠点 max(8, 拠点数 × 回線本数)、その他 回線本数 × 2"
+         ],
+         [
+          "ルータ機種",
+          "必要性能 =（センタなら帯域×2）× 1.5。VPN 系（internetvpn／sdwan）は ipsecMbps があればそれで、無ければ mbps で比較。tunnelsMax（無ければ tunnels）≥ 必要トンネル、natSessions があれば ≥ 人数×150。満たす最小 tier、無ければ最上位"
+         ],
+         [
+          "ルータ台数",
+          "冗長 device／full かつ（センタまたは人数 ≥ 200）で 2、それ以外 1"
+         ],
+         [
+          "FW",
+          "UTM あり かつ（センタ または LBO）で設置。機種はセンタ tier 2、その他 tier 1。台数は full、または device かつセンタで 2、それ以外 1"
+         ],
+         [
+          "AP 機種・WLC",
+          "AP は aps[0]。WLC は AP あり かつ 管理方式 controller かつ センタ拠点のとき"
+         ]
+        ],
+        "widths": [
+         "30mm",
+         "150mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "全社計算（computeAll）",
+     "blocks": [
+      {
+       "ul": [
+        "センタ拠点（hq・dc）の WAN 帯域は、非センタ拠点の帯域合計 × 0.6 と自拠点帯域の大きい方を bwSteps で丸め、その帯域でルータを再選定する。",
+        "BOM は「区分|機種」をキーに台数を合算する。区分：WAN ルータ／SD-WAN エッジ、ファイアウォール／UTM、コア／コラプストコア SW、ディストリビューション SW、アクセス SW（N ポート級）、無線アクセスポイント、無線 LAN コントローラ（センタ拠点ごとに 1）。",
+        "802.1X ありで認証基盤（ベンダーの nac）1 式、常に運用管理（ベンダーの mgmt）1 式を加える。",
+        "totals は拠点の人数・AP・アクセス SW・必要ポート・ルータ台数・WAN 帯域の合計。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "クラウド計算（computeClouds）",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "項目",
+         "規則"
+        ],
+        "rows": [
+         [
+          "対象",
+          "enabled のクラウドのみ"
+         ],
+         [
+          "接続名",
+          "connect=private なら privateConn、internet なら vpnConn"
+         ],
+         [
+          "経路数",
+          "private かつ 冗長化が none 以外で 2、それ以外 1"
+         ],
+         [
+          "ネットワーク",
+          "main → 本番・ステージング・共有サービス、dr → DR、sub → 本番"
+         ]
+        ],
+        "widths": [
+         "30mm",
+         "150mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "拠点自動生成（autoSites）",
+     "blocks": [
+      {
+       "p": "総利用者数以下の上限を持つ最初の規則（50／150／500／1,500／5,000／それ以上）を選び、各種別を n 拠点、1 拠点あたり round(総利用者数 × 比率) 人（dc 以外は最低 3）で作る。ID は S1 からの連番、名前は本社を除き種別名＋A, B, …。合計との差は本社に加減する（最低 1）。各種別の先頭 2 拠点に repr=true を付けるが、描画では使っていない（広域図は種別ごとに先頭拠点を代表とする）。"
+      }
+     ]
+    },
+    {
+     "title": "図のレイアウト規則（diagram.js）",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "図",
+         "規則"
+        ],
+        "rows": [
+         [
+          "共通",
+          "上端 62px のタイトルブロック（図名、条件、会社名、生成日）。文字は長さ超過時に「…」で省略（clip）。値はエスケープ"
+         ],
+         [
+          "広域",
+          "幅 = max(1180, クラウド数×204+90, 1 行の拠点カード数×230+90)。クラウド相互接続時は全体を 48px 下げて弧を描く。拠点は種別順に 1 行 5 枚で折り返す。専用線は x=68%、インターネットは x=30% の接続基盤へ結線"
+         ],
+         [
+          "拠点物理",
+          "幅 1180、層ごとに 106px。表示する層は FW・コア・ディストリ・アクセスの有無で変わる。ディストリは最大 4 台、アクセスは最大 5 台を描き残りを「他 N台」。1 層の機器同士は全組み合わせでエルボ結線"
+         ],
+         [
+          "マルチクラウド",
+          "クラウドボックス 300×236 を 1 行 3 個。幅 = max(1120, ボックス列の右端+36)。相互接続は隣接ボックス間を紫破線で結ぶ"
+         ]
+        ],
+        "widths": [
+         "24mm",
+         "156mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "非機能",
+   "sections": [
+    {
+     "title": "性能",
+     "blocks": [
+      {
+       "p": "入力の変更ごとに全拠点の計算と表示中ビューの描画を同期的にやり直す。計算量は拠点数に比例し、自動生成の最大規模（5,001 名以上で 71 拠点）でも描画対象は種別単位に集約される。性能の計測値・目標値はコードやドキュメントに定められていない（確認できない）。"
+      }
+     ]
+    },
+    {
+     "title": "セキュリティ",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "観点",
+         "内容"
+        ],
+        "rows": [
+         [
+          "認証・権限",
+          "なし（ローカルの単一利用者向け）"
+         ],
+         [
+          "通信",
+          "アプリ本体は通信しない。入力内容を外部へ送信しない"
+         ],
+         [
+          "出力のエスケープ",
+          "BOM・設計方針の HTML は esc()（& < >）、SVG は esc()（& < > \"）でエスケープ。拠点名の入力欄の value は \" をエスケープ"
+         ],
+         [
+          "要件 JSON の読込",
+          "JSON.parse のみで評価は行わない。既知のキーだけを入力欄へ反映する。ただし sites の name 等は内容検証をしない"
+         ],
+         [
+          "秘密情報",
+          "扱わない（資格情報・トークンなし）"
+         ],
+         [
+          "ライセンス",
+          "公式アイコンは同梱せず、生成物 official-pack.js の社外再配布をしないよう README・スクリプト・画面で注意喚起する"
+         ]
+        ],
+        "widths": [
+         "35mm",
+         "145mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ログ・エラー処理・可用性",
+     "blocks": [
+      {
+       "ul": [
+        "ログ出力は無い（console 出力も使っていない）。",
+        "利用者向けの異常は alert で知らせる（第 12 章）。",
+        "official-pack.js が無い場合は script の onerror で OFFICIAL_PACK_MISSING を立て、内蔵アイコンで動作を続ける。",
+        "PowerShell スクリプトは $ErrorActionPreference='Stop' とし、取得処理ごとに try/catch で [SKIP]／[NG] を表示して続行する。",
+        "ブラウザーのタブを閉じると入力は失われる（自動保存は無い）。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "設定",
+   "sections": [
+    {
+     "title": "設定項目",
+     "blocks": [
+      {
+       "p": "設定ファイル・接続文字列・環境変数は無い。挙動を変える設定は次のとおりで、いずれもソースまたは任意ファイルを編集する。"
+      },
+      {
+       "table": {
+        "head": [
+         "設定",
+         "場所",
+         "既定",
+         "説明"
+        ],
+        "rows": [
+         [
+          "サイジング係数",
+          "js/sizing.js の K",
+          "第 7.1 節",
+          "変更すると計算と設計方針タブの表示が変わる"
+         ],
+         [
+          "拠点自動生成規則",
+          "js/sizing.js の SITE_RULES",
+          "第 7.5 節",
+          "規模区分と種別・比率"
+         ],
+         [
+          "機器・クラウドカタログ",
+          "js/catalog.js",
+          "第 5.4 節",
+          "機種・性能値・verified・url"
+         ],
+         [
+          "入力の既定値",
+          "index.html の value／selected／checked、app.js の clouds 初期化",
+          "機能説明書 付録 A.1",
+          "起動時の値"
+         ],
+         [
+          "アイコン明示マッピング",
+          "tools/icon-map.json（任意）",
+          "なし",
+          "公式アイコンの対応付けを上書き"
+         ],
+         [
+          "公式アイコンパック",
+          "assets/icons/official-pack.js（任意）",
+          "なし",
+          "あれば公式アイコンを選べる"
+         ]
+        ],
+        "widths": [
+         "36mm",
+         "56mm",
+         "34mm",
+         "54mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ビルド・配置・運用",
+   "sections": [
+    {
+     "title": "ビルドと配置",
+     "blocks": [
+      {
+       "ul": [
+        "ビルド工程は無い。フォルダーをそのままコピーして配置する。",
+        "起動は start.cmd（cd /d でフォルダーへ移動し、start で index.html を開く）または index.html の直接オープン。",
+        "インストーラー・管理者権限は不要。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "公式アイコンの導入手順",
+     "blocks": [
+      {
+       "ul": [
+        "-ListOnly で取得元と利用条件を確認する。",
+        "引数なしで実行し、Cisco・ヤマハ・AWS を自動取得して official-pack.js を生成する。",
+        "Azure・Google Cloud・Oracle・FJcloud-V・Aruba は配布ページから手動で ZIP を取得し、-ManualZipDir で指定して実行する（Aruba は Visio ステンシルから SVG を書き出して official 配下に置く）。",
+        "対応付けが外れる場合は icon-map.sample.json を icon-map.json に複製・編集し、-BuildOnly で再生成する。",
+        "index.html を開き直し、「5. アイコン」で公式アイコンを選ぶ。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "バックアップ",
+     "blocks": [
+      {
+       "p": "保存すべき利用者データは要件 JSON のみで、利用者が任意の場所に保存する。アプリ側のバックアップ機能は無い。ソースは Git（初期取り込みのコミット 1 件）で管理されている。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "テスト",
+   "sections": [
+    {
+     "title": "テストの状況",
+     "blocks": [
+      {
+       "p": "自動テスト（単体テスト・E2E テスト）のコードは存在しない（テストファイル・テスト用設定は 0 件）。"
+      },
+      {
+       "p": "本書作成時に Edge headless で次の操作を行い、画面が描画されることを確認した（機能説明書の画面イメージはこの結果）。"
+      },
+      {
+       "table": {
+        "head": [
+         "No",
+         "確認した操作",
+         "結果"
+        ],
+        "rows": [
+         [
+          "1",
+          "起動直後の既定値（1,000 名）で 5 タブを表示",
+          "図・表が描画された"
+         ],
+         [
+          "2",
+          "拠点物理構成図で本社・支社・営業所・データセンターを選択",
+          "1〜3 層の図が描画された"
+         ],
+         [
+          "3",
+          "5 クラウド採用・専用線 2 社・相互接続・SASE・インターネット VPN・フル冗長・Cisco",
+          "広域・マルチクラウド図（2 段）・BOM が描画された"
+         ],
+         [
+          "4",
+          "6,000 名・工場・Aruba・閉域網・無線なし・IP 電話あり・LBO なし",
+          "7 種別・71 拠点相当の広域図、工場の OT 付き図が描画された"
+         ],
+         [
+          "5",
+          "拠点の追加・種別と名前の変更",
+          "要約が 16 拠点・1,020 名に更新された"
+         ],
+         [
+          "6",
+          "表示倍率 60%",
+          "図が縮小表示された"
+         ],
+         [
+          "7",
+          "作業用複製で -BuildOnly によりパック生成後、公式アイコンを選択",
+          "パック検出表示と、6 点の公式画像による描画を確認した"
+         ],
+         [
+          "8",
+          "-ListOnly の実行",
+          "8 提供元の一覧が表示された"
+         ]
+        ],
+        "widths": [
+         "10mm",
+         "110mm",
+         "60mm"
+        ]
+       }
+      },
+      {
+       "note": "ダウンロード（SVG／PNG／CSV／JSON）、印刷、要件読込のファイル選択はブラウザー外の操作のため、本書作成時には実行確認していない。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "制約事項・既知の課題",
+   "sections": [
+    {
+     "title": "制約事項",
+     "blocks": [
+      {
+       "ul": [
+        "出力は一般論に基づく概算であり、実案件では既存設備・棟内配線・回線契約・OT 要件・セキュリティポリシーの実測に基づく見直しが必要である。",
+        "AP 台数は人数ベースの概算で、床面積・電波シミュレーションによる確定は行わない。",
+        "CIDR 設計、アカウント／サブスクリプション分割、共有サービス配置は出力範囲外である。",
+        "機器カタログの多くは要確認（型番・ポート数・性能値は最新カタログでの確認が必要）である。",
+        "公式アイコンは同梱しない。自動取得は配布元のページ構成・URL に依存する。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "コードから確認できる課題",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "No",
+         "内容"
+        ],
+        "rows": [
+         [
+          "1",
+          "総利用者数を変更すると拠点の手動編集内容が自動生成で上書きされる（画面の注記どおりの仕様）。"
+         ],
+         [
+          "2",
+          "業種プロファイルの変更時に拠点構成は再生成しない（コメント「拠点は保持。係数のみ反映」）。"
+         ],
+         [
+          "3",
+          "autoSites が付ける repr フラグは描画に使われていない。"
+         ],
+         [
+          "4",
+          "広域図の拠点カードは種別ごとの先頭拠点の構成のみを示す（同種別内の差は BOM・拠点物理構成図で確認する）。"
+         ],
+         [
+          "5",
+          "要件読込で sites の各値の型・範囲は検証しない。"
+         ],
+         [
+          "6",
+          "既定値のマルチクラウド図で、AWS ボックス上辺付近を Azure への結線が横切る描画になる（結線経路の重なり）。"
+         ],
+         [
+          "7",
+          "この PC の official 配下の YAMAHA ファイルでは、対応付け規則に一致するのは 6 点のみで、スイッチ・AP 等は内蔵アイコンで描かれる。"
+         ]
+        ],
+        "widths": [
+         "10mm",
+         "170mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ソースファイル一覧",
+   "appendix": true,
+   "sections": [
+    {
+     "title": "ファイルと役割",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "行数",
+         "役割"
+        ],
+        "rows": [
+         [
+          "index.html",
+          "190",
+          "画面構造。ヘッダー 6 ボタン、入力パネル 5 グループ、タブ 5、ツールバー、出力 3 領域、スクリプト読込（official-pack.js は onerror 付き）"
+         ],
+         [
+          "css/app.css",
+          "174",
+          "ダークテーマの画面スタイル、[hidden] の強制非表示、表・設計方針のスタイル、印刷用スタイル"
+         ],
+         [
+          "js/icons.js",
+          "370",
+          "内蔵アイコン 39 種＋クラウド 5 種の SVG、公式パックの解決（vendor:id → id の順）と render"
+         ],
+         [
+          "js/catalog.js",
+          "258",
+          "VENDORS・CLOUDS・ICON_SOURCES・SITE_TYPES・INDUSTRY・CLOUD_USAGE"
+         ],
+         [
+          "js/sizing.js",
+          "281",
+          "係数 K、拠点自動生成、拠点／全社／クラウドのサイジング、BOM 集計"
+         ],
+         [
+          "js/diagram.js",
+          "537",
+          "共通描画部品（txt・rect・line・elbow・badge・titleBlock・legend）と 3 種の図"
+         ],
+         [
+          "js/app.js",
+          "439",
+          "拠点・クラウドの入力 UI、readReq、refresh、BOM／設計方針 HTML、エクスポート、要件の保存・読込、初期化"
+         ],
+         [
+          "start.cmd",
+          "6",
+          "既定ブラウザーで index.html を開く"
+         ],
+         [
+          "tools/Get-OfficialIcons.ps1",
+          "427",
+          "公式アイコンの取得・展開・対応付け・official-pack.js 生成"
+         ],
+         [
+          "tools/icon-map.sample.json",
+          "8",
+          "上書きマップの記入例（6 件）"
+         ],
+         [
+          "README.md",
+          "—",
+          "機能・入力・公式アイコン・係数・カタログ・構成・制約の説明"
+         ],
+         [
+          ".gitignore／.gitattributes",
+          "—",
+          "assets/icons/ 等の除外、改行コード設定"
+         ],
+         [
+          "assets/icons/official/",
+          "—",
+          "取得済み公式アイコン（この PC ではヤマハのみ。SVG 59、PNG 70、JPG 106、EPS 19 ほか）。README.txt に展開先の説明"
+         ]
+        ],
+        "widths": [
+         "50mm",
+         "14mm",
+         "116mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "メッセージ一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "発生箇所",
+         "メッセージ"
+        ],
+        "rows": [
+         [
+          "exportSvg／exportPng",
+          "図が表示されているタブで実行してください。"
+         ],
+         [
+          "exportPng",
+          "PNG変換に失敗しました。SVG保存をご利用ください。"
+         ],
+         [
+          "loadJson",
+          "要件ファイルの読み込みに失敗しました：（例外メッセージ）"
+         ],
+         [
+          "updatePackStatus",
+          "公式アイコンパック検出：N点（生成 日時）／公式アイコンパック未取得（内蔵アイコンで描画します）"
+         ],
+         [
+          "renderSiteList",
+          "拠点 N　/　拠点収容人数 合計 N名（総利用者数 N名との差 N名）"
+         ],
+         [
+          "Get-OfficialIcons.ps1",
+          "[OK] 取得: … ／ [SKIP] 取得できず: … ／ [NG] 自動取得に失敗しました … ／ マッピングできたアイコンが 0 件でした。official-pack.js は生成しません。／ 未マッピング（内蔵アイコンで描画されます）: N 件 ／ 完了しました。…"
+         ]
+        ],
+        "widths": [
+         "45mm",
+         "135mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
